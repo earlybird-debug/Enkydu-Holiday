@@ -1,0 +1,17 @@
+Put the two free tools in this folder (both are downloaded once, not included in the repo):
+
+1. Source 2 Viewer CLI (MIT): https://s2v.app/
+   Use the "Command line" -> "Windows x64" zip.
+   Put Source2Viewer-CLI.exe in this folder:
+     Tools\Source2Viewer-CLI.exe
+
+2. Reduced CSDK 13 (Deadlock community SDK; unofficial, Windows only, no license):
+   https://deadlockmodding.pages.dev/modding-tools/csdk-13
+   Download and unzip it. Inside is a folder "Reduced_CSDK_13".
+   Copy its two folders "game" and "content" into Tools\csdk\ so that this file exists:
+     Tools\csdk\game\bin\win64\resourcecompiler.exe
+
+You also need Python 3 with Pillow and numpy:
+  py -3 -m pip install pillow numpy
+
+Then put a picture in the "Back Image" folder and run "Change Back Image.cmd" in the folder above.

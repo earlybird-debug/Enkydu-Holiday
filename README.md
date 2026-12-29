@@ -112,7 +112,11 @@ You can then delete the `Enkydu Holliday` folder.
 
 ## Change the back print later
 
-The print is one texture inside `pak14_dir.vpk`, so you can change the picture without redoing the merge: `pak08_dir.vpk`, the model, `gameinfo.gi` and `video.txt` stay as they are. See **[CHANGE_BACK_IMAGE.md](CHANGE_BACK_IMAGE.md)** for the steps: with the helper script (`Change Back Image.cmd`, about 35 seconds) or by hand with an image editor and two free tools.
+The print is one texture inside `pak14_dir.vpk`, so you can change the picture without redoing the merge: `pak08_dir.vpk`, the model, `gameinfo.gi` and `video.txt` stay as they are.
+
+The back-image kit is in this repo in [`back-image/`](back-image/): 5 small Python scripts plus the plain white cloth atlas, the poncho material files and the preview model (about 12 MB). It needs Python 3 with Pillow and numpy, and two free tools you download once: Source 2 Viewer CLI (https://s2v.app/) and Reduced CSDK 13 (https://deadlockmodding.pages.dev/modding-tools/csdk-13).
+
+Then put a picture in `Back Image\`, run `Change Back Image.cmd`, and wait about 35 seconds. See **[CHANGE_BACK_IMAGE.md](CHANGE_BACK_IMAGE.md)** for the setup steps, the by-hand route and notes.
 
 ## Manual install (no script)
 
@@ -132,6 +136,7 @@ A manual install does not save your original files, so the uninstall tool can on
 | `install/Uninstall Enkydu Holliday.cmd` | Launcher for the uninstall tool |
 | `install/README-local.txt` | Short readme copied into your `Enkydu Holliday` folder |
 | `CHANGE_BACK_IMAGE.md` | How to change the back print picture later (helper script or by hand) |
+| `back-image/` | Back-image kit: scripts, plain white cloth atlas, poncho material files, preview model, launcher |
 | `previews/` | Preview images |
 | `docs/` | Source of the install page: https://earlybird-debug.github.io/Enkydu-Holiday/ |
 
@@ -162,4 +167,4 @@ The two pak files are in the [releases](https://github.com/earlybird-debug/Enkyd
 
 ## License
 
-This repository's scripts and text are free to use and share with this repository. No new license is granted for the pak contents (`pak14_dir.vpk`, `pak08_dir.vpk`): they are a merge of the two GameBanana mods above and stay under their authors' licenses (CC BY-NC-ND 4.0, no commercial use, ask the authors before reusing).
+This repository's scripts and text are free to use and share with this repository. No new license is granted for the pak contents (`pak14_dir.vpk`, `pak08_dir.vpk`) or the kit art files (`back-image/Swap/poncho_base.png`, `back-image/Swap/material/`, `back-image/Swap/astro.glb`): they come from the two GameBanana mods above and stay under their authors' licenses (CC BY-NC-ND 4.0, no commercial use, ask the authors before reusing).

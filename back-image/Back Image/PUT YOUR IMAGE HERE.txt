@@ -1,0 +1,14 @@
+Put your new back picture in this folder.
+
+Use one of these names: back-image.png, back-image.jpg, back-image.jpeg or back-image.webp.
+(PNG is used first if two exist.) Any size or shape works.
+
+Then double-click "Change Back Image.cmd" in the folder above.
+
+You can also pass any picture by path:
+  py -3 Swap\swap_image.py "D:\pics\new.png"
+
+Notes:
+- White and transparent parts of the picture show the white cloth.
+- Colours and dark lines print. Plain white shows nothing.
+- Plain white paper margins are cut off before the picture is placed.

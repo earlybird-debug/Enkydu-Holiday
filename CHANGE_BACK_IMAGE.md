@@ -10,8 +10,8 @@ There are two ways:
 
 | Way | Time | Needs |
 | --- | --- | --- |
-| 1. Helper script (`Change Back Image.cmd`) | about 35 s | the `Swap` folder, the `Tools` folder, Python 3 with Pillow and numpy |
-| 2. By hand (image editor + 4 commands) | about 5 min | plain base atlas, `material` folder, Source 2 Viewer CLI, Reduced CSDK 13 |
+| 1. Helper script (`Change Back Image.cmd`) with the `back-image\` kit | about 35 s | kit from this repo, Python 3 with Pillow and numpy, two free tools |
+| 2. By hand (image editor + 4 commands) | about 5 min | the kit files, the two free tools, a Command Prompt |
 
 ## What is in pak14
 
@@ -32,9 +32,9 @@ The cloth picture is built from a plain white base atlas (`poncho_base.png`, 204
 
 The picture is multiplied onto the cloth: white parts of the picture show the white cloth, dark and coloured parts print. Plain white paper margins are cut off first, and transparent areas count as white. A picture with real colour or dark lines shows best; a plain white picture shows nothing.
 
-## Way 1: helper script (fast)
+## Way 1: helper script with the kit (fast)
 
-On the author's PC this folder is `Documents\Deadlock Mods\Enkydu Holliday\`. It has these files:
+The kit is in this repo in the folder [`back-image/`](back-image/). Download it: on GitHub click the green **Code** button, then **Download ZIP**, and unzip it (or clone the repo). The folder `back-image\` holds:
 
 | Path | What it is |
 | --- | --- |
@@ -44,14 +44,27 @@ On the author's PC this folder is `Documents\Deadlock Mods\Enkydu Holliday\`. It
 | `Swap\poncho_base.png` | Plain white cloth atlas (2048 x 2048, no print, no runes) |
 | `Swap\material\` | `holliday_poncho.vmat` and 5 helper pictures, used by the compiler |
 | `Swap\astro.glb`, `Swap\render_glb.py`, `Swap\preview_poncho.py` | Make the preview images |
-| `Back Image\back-image.png` | Your picture |
-| `Tools\Source2Viewer-CLI.exe` | Unpacks, packs and verifies the pak (MIT, https://s2v.app) |
-| `Tools\csdk\` | Reduced CSDK 13: `resourcecompiler.exe` compiles the material, about 284 MB |
+| `Back Image\` | Put your picture here |
+| `Tools\` | Put the two free tools here (setup below) |
 
-Steps:
+Setup (once):
+
+1. **Install Enkydu Holliday first** (the Install button in the README). The script changes the installed `addons\pak14_dir.vpk` and needs the merged pak.
+2. **Python 3** with Pillow and numpy: https://www.python.org/downloads/ then run:
+
+   ```
+   py -3 -m pip install pillow numpy
+   ```
+
+3. **Source 2 Viewer CLI** (MIT): go to https://s2v.app/ and use the **Command line** link for **Windows x64** (zip). Put `Source2Viewer-CLI.exe` in `back-image\Tools\`.
+4. **Reduced CSDK 13** (Deadlock community SDK; unofficial, Windows only, no license; download it only from its community page): https://deadlockmodding.pages.dev/modding-tools/csdk-13. Unzip it. Copy the `game` and `content` folders from `Reduced_CSDK_13` into `back-image\Tools\csdk\`. Check that this file exists: `back-image\Tools\csdk\game\bin\win64\resourcecompiler.exe`.
+
+On the author's PC the kit files are already in `Documents\Deadlock Mods\Enkydu Holliday\` (`Swap`, `Tools`, `Back Image`, `Change Back Image.cmd`), so nothing needs to be downloaded there.
+
+Then, each time you change the picture:
 
 1. Close Deadlock.
-2. Put the new picture in `Back Image\`: `back-image.png`, `back-image.jpg` or `back-image.webp` (the PNG is used first if two exist). Any size or shape works.
+2. Put the new picture in `Back Image\`: `back-image.png`, `back-image.jpg`, `back-image.jpeg` or `back-image.webp` (the PNG is used first if two exist). Any size or shape works.
 3. Double-click `Change Back Image.cmd`. Wait about 35 seconds. The script says if Deadlock is still open.
 4. Start Deadlock.
 
@@ -64,18 +77,14 @@ py -3 Swap\swap_image.py "D:\pics\new.png"
 What the script does:
 
 1. Paints the picture into the plain white atlas (trims white margins, keeps the shape, fades the edge, prints in colour).
-2. Compiles `holliday_poncho.vmat` and the new texture with `Tools\csdk` (about 7 seconds).
+2. Compiles `holliday_poncho.vmat` and the new texture with the CSDK `resourcecompiler.exe` (about 7 seconds).
 3. Extracts the installed `pak14_dir.vpk`, swaps the compiled poncho files, packs it again and runs VPK verification.
-4. Copies the new pak to the game `addons\` folder and to `Install\pak14_dir.vpk`, so `Repair After Update.cmd` keeps the new picture.
+4. Copies the new pak to the game `addons\` folder, and to `Install\pak14_dir.vpk` when that copy exists: in the kit folder, and in `Documents\Deadlock Mods\Enkydu Holliday\`. So `Repair After Update.cmd` keeps the new picture.
 5. Makes new preview images in `Previews\`: `Back Preview.jpg`, `Front Preview.jpg`, `Back Zoom.jpg`, `Source Image.jpg`.
 
 `pak08_dir.vpk`, `gameinfo.gi` and `video.txt` are not touched.
 
-Needs:
-
-- Python 3 with Pillow and numpy: `py -3 -m pip install pillow numpy`
-- `Tools\Source2Viewer-CLI.exe` and `Tools\csdk` (not bundled with Python; see the table above)
-- If Deadlock is in another Steam library, set `PONCHO_ADDONS_DIR` to that `addons` folder before you run the script.
+Needs: Python 3 with Pillow and numpy, and the two tools in `Tools\` (see setup). If Deadlock is in another Steam library and is not found, set `PONCHO_ADDONS_DIR` to that `addons` folder before you run the script. Other settings: `PONCHO_TOOLS_DIR`, `PONCHO_S2V`, `PONCHO_CSDK`, `PONCHO_MODS_DIR` (see `back-image\README.md`).
 
 Notes:
 
@@ -85,11 +94,11 @@ Notes:
 
 ## Way 2: by hand (no script)
 
-You need:
+You need the kit files and the two tools (same as Way 1, setup steps 3 and 4):
 
-- The plain base atlas `poncho_base.png` (2048 x 2048) and the folder `material\` (`holliday_poncho.vmat` and 5 helper pictures). In the author's folder these are in `Swap\`.
-- Source 2 Viewer CLI (`Source2Viewer-CLI.exe`, Windows x64): https://s2v.app/
-- Deadlock community SDK, Reduced CSDK 13: https://deadlockmodding.pages.dev/modding-tools/csdk-13 (unofficial community tool, Windows only, no license). Unpack it to a short path with no spaces, for example `C:\Reduced_CSDK_13`.
+- `back-image\Swap\poncho_base.png` (the plain base atlas, 2048 x 2048) and `back-image\Swap\material\` (`holliday_poncho.vmat` and 5 helper pictures).
+- `Source2Viewer-CLI.exe` (https://s2v.app/).
+- Reduced CSDK 13 (https://deadlockmodding.pages.dev/modding-tools/csdk-13), unpacked to a short path with no spaces, for example `C:\Reduced_CSDK_13`.
 - Close Deadlock.
 
 Use paths without spaces for the SDK, the kit and the work folder.
@@ -98,9 +107,9 @@ Step 1: make the new atlas.
 
 1. Open `poncho_base.png` in an image editor.
 2. Stretch your picture about 2.2 times wider (the atlas has about 2.2 times more pixels across than up and down), scale it to fit within about 870 x 415 px, and center it at pixel (1034, 752).
-3. Keep the atlas at 2048 x 2048, leave everything outside the print area plain cloth, and save it as `poncho.png` next to the `material` folder (for example `C:\Tools\back-image-kit\poncho.png`).
+3. Keep the atlas at 2048 x 2048, leave everything outside the print area plain cloth, and save it as `poncho.png`.
 
-Step 2: put the kit and tools in one place. In this example the kit folder `C:\Tools\back-image-kit` holds `material\` and `poncho.png`.
+Step 2: put the kit and tools in one place. In this example, `C:\Tools\back-image-kit` holds `material\` (copied from `back-image\Swap\material\`) and your new `poncho.png`.
 
 Step 3: open Command Prompt and run these commands. Set the paths at the top to your own folders.
 
@@ -152,26 +161,24 @@ echo Done. Start Deadlock.
 Notes on the commands:
 
 - `%PAK14%` is the current merged pak. Use the installed one in `addons\`, or a copy of `pak14_dir.vpk` from the release.
-- `%INSTALL%` is the folder with the `pak14_dir.vpk` that `Repair After Update.cmd` copies from. In the author's folder that is `Documents\Deadlock Mods\Enkydu Holliday\Install`. Set `INSTALL` to that folder, or skip the last `copy` line if you do not use the repair tool.
+- `%INSTALL%` is the folder with the `pak14_dir.vpk` that `Repair After Update.cmd` copies from: `Documents\Deadlock Mods\Enkydu Holliday\Install`. Set `INSTALL` to that folder, or skip the last `copy` line if you do not use the repair tool.
 - The compile log must contain `OK:` (for example `OK: 11 compiled, 0 failed, 0 skipped`).
 - The verify step must print `Verified the package.`
-- These commands were tested on 2026-12-29 with the author's kit: the whole block takes about 13 seconds, and the new pak has the same 337 files as the old one.
+- These commands were tested on 2026-12-29: the whole block takes about 13 seconds, and the new pak has the same 337 files as the old one.
 
 ## Common problems
 
 - **Deadlock is running / file is locked:** close Deadlock completely (and any mod manager), then run again.
+- **"Reduced CSDK 13 was not found":** put the `game` and `content` folders in `back-image\Tools\csdk\` so `Tools\csdk\game\bin\win64\resourcecompiler.exe` exists.
+- **"Missing tool: ...Source2Viewer-CLI.exe":** put `Source2Viewer-CLI.exe` in `back-image\Tools\`.
 - **"Installed pak14 is not the merged Poncho Holliday build":** the `pak14_dir.vpk` in `addons\` is not this mod's pak. Run the installer again, then run the script.
 - **Compile failed (by hand):** open `%WORK%\compile.log` and look for `ERROR`. Check that all 6 files are in `material\` and that `poncho.png` is in the kit folder.
 - **The print looks weak or missing:** white and transparent parts of the picture show the cloth. Use a picture with colour or dark lines, or check that the whole picture is inside the print area.
 - **I want the release picture back:** run `Install.cmd` again (it downloads the release `pak14_dir.vpk`), or copy `pak14_dir.vpk` from the release page into `addons\` and `Install\`.
 
-## For others: can the helper script be shared?
+## The kit: size and limits
 
-Yes. It is realistic, and it already exists (it made the current picture):
-
-- **The script is small:** 5 Python files, about 30 KB in total. `Swap\astro.glb` (3.0 MB) is needed only to make the preview images.
-- **The support files are small:** `poncho_base.png` (1.5 MB) + `material\` (7.4 MB) + `astro.glb` (3.0 MB) = about 12 MB. That fits in this GitHub repo (files up to 100 MB each are fine).
-- **The heavy part is not the script:** `Source2Viewer-CLI.exe` (145 MB) and Reduced CSDK 13 (284 MB) are free downloads from other sites. They are too big for the git repo and they change over time, so link to them; do not put them in the repo.
-- **Licenses:** Source 2 Viewer is MIT. The CSDK is an unofficial community tool with no license and is Windows only. The base atlas and material files come from the two credited GameBanana mods, so the same credits and permission note as the pak apply.
-
-What sharing it would take: copy the `Swap` scripts and support files into this repo (for example a `back-image\` folder), add a small launcher, and a short "Tools" section with the two download links. That is not published yet.
+- **In this repo:** 5 Python files (about 30 KB) and the support files (about 12 MB: `poncho_base.png` 1.5 MB, `material\` 7.4 MB, `astro.glb` 3.0 MB). This fits in git.
+- **Not in this repo:** the two tools. Source 2 Viewer CLI is MIT (145 MB unpacked, https://s2v.app/). Reduced CSDK 13 is an unofficial community tool with no license, Windows only (284 MB unpacked, https://deadlockmodding.pages.dev/modding-tools/csdk-13). You download them once.
+- **Licenses:** Source 2 Viewer is MIT. The CSDK is an unofficial community tool with no license. The base atlas, material files and `astro.glb` come from the two credited GameBanana mods, so the same credits and permission note as the pak apply.
+- **Limits:** Windows only (the CSDK compiler). It changes only `pak14_dir.vpk`; `pak08_dir.vpk` and the settings stay as they are.
