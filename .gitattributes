@@ -1,0 +1,2 @@
+# Keep files byte-for-byte (CRLF for .cmd files, LF for docs/scripts).
+* -text
