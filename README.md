@@ -110,6 +110,10 @@ Close Deadlock, open `Documents\Deadlock Mods\Enkydu Holliday\`, and double-clic
 
 You can then delete the `Enkydu Holliday` folder.
 
+## Change the back print later
+
+The print is one texture inside `pak14_dir.vpk`, so you can change the picture without redoing the merge: `pak08_dir.vpk`, the model, `gameinfo.gi` and `video.txt` stay as they are. See **[CHANGE_BACK_IMAGE.md](CHANGE_BACK_IMAGE.md)** for the steps: with the helper script (`Change Back Image.cmd`, about 35 seconds) or by hand with an image editor and two free tools.
+
 ## Manual install (no script)
 
 Download the portable archive [Enkydu-Holliday-v1.0.0.zip](https://github.com/earlybird-debug/Enkydu-Holiday/releases/latest/download/Enkydu-Holliday-v1.0.0.zip) from the latest release and unzip it to `Documents\Deadlock Mods\Enkydu Holliday\`. Then double-click `Repair After Update.cmd` inside that folder. It copies the paks into the game and sets the `gameinfo.gi` and `video.txt` values.
@@ -127,6 +131,7 @@ A manual install does not save your original files, so the uninstall tool can on
 | `install/uninstall.ps1` | Uninstall tool |
 | `install/Uninstall Enkydu Holliday.cmd` | Launcher for the uninstall tool |
 | `install/README-local.txt` | Short readme copied into your `Enkydu Holliday` folder |
+| `CHANGE_BACK_IMAGE.md` | How to change the back print picture later (helper script or by hand) |
 | `previews/` | Preview images |
 | `docs/` | Source of the install page: https://earlybird-debug.github.io/Enkydu-Holiday/ |
 
