@@ -25,7 +25,7 @@ Manual install: download `Enkydu-Holliday-v1.0.0.zip`, unzip it to `Documents\De
 - **Cloth conflict:** CompLock sets `cloth_update false`, which freezes the poncho (stiff cloth, arm and body clipping through it). This mod sets it to `true`. The setting is global; CompLock's No Cloth pak still removes coats and capes from stock heroes.
 - **Blurry image:** CompLock/low video settings used mip bias 4, bilinear filtering and a 0.7 texture budget. The mod sets Texture quality High, 8x anisotropic filtering and a 0.9 budget. This can cost a little FPS and VRAM.
 - **After a Deadlock update, Steam file verify or CompLock reinstall:** close Deadlock and run `Repair After Update.cmd` in `Documents\Deadlock Mods\Enkydu Holliday\` (or click Install again). It restores missing/changed paks, sets the values again on a CompLock or stock `gameinfo.gi`, and backs up replaced files.
-- **Uninstall:** run `Uninstall Enkydu Holliday.cmd` in the same folder with Deadlock closed.
+- **Uninstall:** run `Uninstall Enkydu Holliday.cmd` in the same folder with Deadlock closed. It removes the mod paks and puts back the `gameinfo.gi` and `video.txt` files saved at install (every Steam account). If the files changed since install, or you installed from the zip by hand, it leaves the settings and prints what to change by hand.
 
 ## Assets
 
@@ -34,7 +34,7 @@ Manual install: download `Enkydu-Holliday-v1.0.0.zip`, unzip it to `Documents\De
 | `pak14_dir.vpk` | 453,524,267 | `f7871098f0faa884ff3b4d0c10a84f058002888d98d8ac156f8534f5e5c11341` |
 | `pak08_dir.vpk` | 2,126,080 | `d1663988c11c6aaddfe9c8c31eb138e22cd688742a94a68164dece11a3ed77dd` |
 | `Install.cmd` | 1,075 | `f55ffdd4dcde74a0d4c1aa79f0c4b3b629821fefe58a59de8d08aef7c1b8e5bc` |
-| `Enkydu-Holliday-v1.0.0.zip` | 107,654,313 | `362c43ff075631683780a1a5da485a47a89c680b5ab8053e313c1ffa19be2b18` |
+| `Enkydu-Holliday-v1.0.0.zip` | 106,941,868 | `2b437cca9868584f617e1f52d555a4ab069c6cd1f5b5eb4aa140f12ca7327689` |
 
 The repo itself holds the scripts, docs and preview images: https://github.com/earlybird-debug/Enkydu-Holiday
 

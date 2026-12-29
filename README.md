@@ -154,3 +154,7 @@ The two pak files are in the [releases](https://github.com/earlybird-debug/Enkyd
 **Credits and permission:** both GameBanana mods above are published under CC BY-NC-ND 4.0, and both pages mark reuse in another mod as "ask first". If you are one of the authors and want this release changed or removed, open an issue on this repository.
 
 **Do not reupload the pak files as your own.** If you repost this mod, link to this repository and keep the credits.
+
+## License
+
+This repository's scripts and text are free to use and share with this repository. No new license is granted for the pak contents (`pak14_dir.vpk`, `pak08_dir.vpk`): they are a merge of the two GameBanana mods above and stay under their authors' licenses (CC BY-NC-ND 4.0, no commercial use, ask the authors before reusing).

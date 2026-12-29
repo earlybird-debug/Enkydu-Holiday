@@ -45,6 +45,12 @@ $script:GameInfoSettings = @(
     @('r_texture_budget_threshold', '0.9'),
     @('r_texture_stream_mip_bias', '0')
 )
+# The saved copies in Install\ must be these exact files. A damaged saved copy is
+# never copied over a good addon file.
+$script:SavedHashes = @{
+    'pak14_dir.vpk' = 'f7871098f0faa884ff3b4d0c10a84f058002888d98d8ac156f8534f5e5c11341'
+    'pak08_dir.vpk' = 'd1663988c11c6aaddfe9c8c31eb138e22cd688742a94a68164dece11a3ed77dd'
+}
 
 # ---------------------------------------------------------------------------
 # Small helpers
@@ -221,6 +227,10 @@ function Repair-AddonPak {
         return
     }
     $srcHash = Get-PathHash $Saved
+    if ($script:SavedHashes.ContainsKey($Name) -and ($srcHash -ne $script:SavedHashes[$Name])) {
+        Write-Item 'FAIL' $Name "the saved copy in Install is damaged or different (sha256 $srcHash). Run the installer again from https://github.com/earlybird-debug/Enkydu-Holiday"
+        return
+    }
     if (Test-Path -LiteralPath $dest -PathType Leaf) {
         if ((Get-PathHash $dest) -eq $srcHash) {
             Write-Item 'OK' $Name "$Label is installed."

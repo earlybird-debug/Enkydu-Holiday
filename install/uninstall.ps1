@@ -321,7 +321,11 @@ function Restore-GameInfo {
         }
         return
     }
-    Write-Item 'SKIP' $name 'it changed since install (game update or CompLock), so it was left unchanged.'
+    if (-not $script:State) {
+        Write-Item 'SKIP' $name 'left unchanged: there is no install record, so the script cannot check whether the file changed since install.'
+    } else {
+        Write-Item 'SKIP' $name 'it changed since install (game update or CompLock), so it was left unchanged.'
+    }
     Write-Note 'To remove the mod settings by hand, delete or change these in gameinfo.gi:'
     foreach ($cvar in @('"cloth_update" "true"', '"r_texturefilteringquality" "4"', '"r_texture_budget_threshold" "0.9"', '"r_texture_stream_mip_bias" "0"')) {
         Write-Host ('    ' + $cvar) -ForegroundColor Yellow
@@ -329,11 +333,60 @@ function Restore-GameInfo {
     Write-Note 'Also remove the "Game citadel/addons" line if you do not use other addon mods.'
 }
 
+function Restore-OneVideoTxt {
+    param([string]$Path, [string]$StateHash, [string]$BackupName)
+    $name = 'video.txt'
+    $manualHint = 'To undo the texture setting by hand, set "setting.r_texture_stream_mip_bias" back to your old value in video.txt (for example "4" for Low).'
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+        Write-Item 'SKIP' $name "not found at $Path; left unchanged."
+        return
+    }
+    if (-not $StateHash -or ((Get-PathHash $Path) -ne $StateHash)) {
+        Write-Item 'SKIP' $name "it changed since install, so it was left unchanged ($Path)."
+        Write-Note $manualHint
+        Write-Host ('    ' + $Path) -ForegroundColor Yellow
+        return
+    }
+    $original = $null
+    if ($BackupName -and ($BackupName -ine 'none') -and ($BackupName.IndexOfAny([char[]]@('\', '/')) -lt 0)) {
+        $candidate = Join-Path (Join-Path $InstallDir 'Backups\\install-originals') $BackupName
+        if (Test-Path -LiteralPath $candidate -PathType Leaf) { $original = $candidate }
+    }
+    if ($original) {
+        try {
+            Copy-FileIntoPlace -Source $original -Destination $Path
+            Write-Item 'RESTORED' $name "put the previous file back ($Path)."
+        } catch {
+            Write-Item 'FAIL' $name "could not restore: $($_.Exception.Message)"
+        }
+    } else {
+        Write-Item 'SKIP' $name "left unchanged ($Path)."
+        Write-Note $manualHint
+        Write-Host ('    ' + $Path) -ForegroundColor Yellow
+    }
+}
+
 function Restore-VideoTxt {
     $name = 'video.txt'
+    $manualHint = 'To undo the texture setting by hand, set "setting.r_texture_stream_mip_bias" back to your old value in video.txt (for example "4" for Low).'
+    $entries = @()
+    if ($script:State -and ($script:State.PSObject.Properties.Name -contains 'videos') -and $script:State.videos) {
+        $entries = @($script:State.videos)
+    }
+    if ($entries.Count -gt 0) {
+        foreach ($e in $entries) {
+            $p = ''
+            $h = ''
+            $b = ''
+            if ($e.PSObject.Properties.Name -contains 'path') { $p = [string]$e.path }
+            if ($e.PSObject.Properties.Name -contains 'sha256') { $h = [string]$e.sha256 }
+            if ($e.PSObject.Properties.Name -contains 'backup') { $b = [string]$e.backup }
+            if ($p) { Restore-OneVideoTxt -Path $p -StateHash $h -BackupName $b }
+        }
+        return
+    }
     $statePath = Get-StateValue $script:State 'video_path'
     $stateHash = Get-StateValue $script:State 'video_sha256'
-    $manualHint = 'To undo the texture setting by hand, set "setting.r_texture_stream_mip_bias" back to your old value in video.txt (for example "4" for Low).'
     if (-not $statePath -or -not (Test-Path -LiteralPath $statePath -PathType Leaf)) {
         $found = @(Find-VideoTxtFiles)
         if ($statePath) {
@@ -347,25 +400,9 @@ function Restore-VideoTxt {
         }
         return
     }
-    if (-not $stateHash -or ((Get-PathHash $statePath) -ne $stateHash)) {
-        Write-Item 'SKIP' $name 'it changed since install, so it was left unchanged.'
-        Write-Note $manualHint
-        Write-Host ('    ' + $statePath) -ForegroundColor Yellow
-        return
-    }
-    $original = Get-OriginalFile -Dir $InstallDir -Originals $script:Originals -Key 'video'
-    if ($original) {
-        try {
-            Copy-FileIntoPlace -Source $original -Destination $statePath
-            Write-Item 'RESTORED' $name 'put the previous file back.'
-        } catch {
-            Write-Item 'FAIL' $name "could not restore: $($_.Exception.Message)"
-        }
-    } else {
-        Write-Item 'SKIP' $name 'left unchanged.'
-        Write-Note $manualHint
-        Write-Host ('    ' + $statePath) -ForegroundColor Yellow
-    }
+    $origName = ''
+    if ($script:Originals.ContainsKey('video')) { $origName = [string]$script:Originals['video'] }
+    Restore-OneVideoTxt -Path $statePath -StateHash $stateHash -BackupName $origName
 }
 
 # ---------------------------------------------------------------------------
@@ -423,7 +460,11 @@ function Invoke-Uninstall {
         return 1
     }
     if ($script:Changed -gt 0) {
-        Write-Host 'Enkydu Holliday files are removed. Start Deadlock from Steam.' -ForegroundColor Cyan
+        if (-not $script:State) {
+            Write-Host 'The mod paks were removed. gameinfo.gi and video.txt were not changed (there is no install record). Start Deadlock from Steam.' -ForegroundColor Cyan
+        } else {
+            Write-Host 'Enkydu Holliday files are removed. Start Deadlock from Steam.' -ForegroundColor Cyan
+        }
     } else {
         Write-Host 'Nothing was changed. Enkydu Holliday is not installed, or its files were already removed.' -ForegroundColor Green
     }

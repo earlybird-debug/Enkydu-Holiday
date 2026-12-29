@@ -225,8 +225,16 @@ function Invoke-Install {
         return
     }
     try {
-        $stream = [IO.File]::Open($giPath, [IO.FileMode]::Open, [IO.FileAccess]::Write, [IO.FileShare]::ReadWrite)
-        $stream.Close()
+        $giItem = Get-Item -LiteralPath $giPath -Force
+        if ($giItem.IsReadOnly) {
+            # A read-only gameinfo.gi is fine: the repair script clears and restores the flag.
+            $probe2 = Join-Path $citadel ('enkydu-write-test-' + [Guid]::NewGuid().ToString('N') + '.tmp')
+            [IO.File]::WriteAllText($probe2, 'x')
+            Remove-Item -LiteralPath $probe2 -Force
+        } else {
+            $stream = [IO.File]::Open($giPath, [IO.FileMode]::Open, [IO.FileAccess]::Write, [IO.FileShare]::ReadWrite)
+            $stream.Close()
+        }
     } catch {
         Write-Err ("[FAIL] Cannot write to " + $giPath + ". Close Deadlock, or run this file as administrator.")
         $script:ExitCode = 1
@@ -348,8 +356,18 @@ function Invoke-Install {
         Copy-Item -LiteralPath $giPath -Destination (Join-Path $origDir 'gameinfo.gi') -Force
         $lines.Add('gameinfo=gameinfo.gi')
         if ($videoFiles.Count -gt 0) {
-            Copy-Item -LiteralPath $videoFiles[0] -Destination (Join-Path $origDir 'video.txt') -Force
             $lines.Add('video=video.txt')
+            Copy-Item -LiteralPath $videoFiles[0] -Destination (Join-Path $origDir 'video.txt') -Force
+            $vi = 0
+            foreach ($vf in $videoFiles) {
+                $vi++
+                if ($vi -eq 1) { continue }
+                $acct = ''
+                $m = [regex]::Match([string]$vf, '(?i)\\userdata\\([^\\]+)\\1422450\\')
+                if ($m.Success) { $acct = $m.Groups[1].Value }
+                if (-not $acct) { $acct = [string]$vi }
+                Copy-Item -LiteralPath $vf -Destination (Join-Path $origDir ('video-' + $acct + '.txt')) -Force
+            }
         } else {
             $lines.Add('video=none')
         }
@@ -377,9 +395,22 @@ function Invoke-Install {
     $videoPath = ''
     $videoSha = ''
     $videoFiles = @(Find-VideoTxtFiles $steamRoot)
-    if ($videoFiles.Count -gt 0) {
-        $videoPath = $videoFiles[0]
-        $videoSha = Get-PathHash $videoPath
+    $videos = @()
+    $vi = 0
+    foreach ($vf in $videoFiles) {
+        $vi++
+        $bk = 'video.txt'
+        if ($vi -gt 1) {
+            $acct = ''
+            $m = [regex]::Match([string]$vf, '(?i)\\userdata\\([^\\]+)\\1422450\\')
+            if ($m.Success) { $acct = $m.Groups[1].Value }
+            if (-not $acct) { $acct = [string]$vi }
+            $bk = 'video-' + $acct + '.txt'
+        }
+        if (-not (Test-Path -LiteralPath (Join-Path $origDir $bk) -PathType Leaf)) { $bk = '' }
+        $vh = Get-PathHash $vf
+        if ($vi -eq 1) { $videoPath = $vf; $videoSha = $vh }
+        $videos += [ordered]@{ path = $vf; sha256 = $vh; backup = $bk }
     }
     $state = [ordered]@{
         installed_at = (Get-Date).ToString('yyyy-MM-ddTHH:mm:ss')
@@ -391,8 +422,9 @@ function Invoke-Install {
         gameinfo_sha256 = (Get-PathHash $giPath)
         video_path = $videoPath
         video_sha256 = $videoSha
+        videos = @($videos)
     }
-    $stateJson = $state | ConvertTo-Json
+    $stateJson = $state | ConvertTo-Json -Depth 5
     [IO.File]::WriteAllText((Join-Path $backupsDir 'install-state.json'), $stateJson, (New-Object System.Text.UTF8Encoding($false)))
 
     Write-Host ''
